@@ -12,6 +12,7 @@ export default {
         brand: {
           primary: '#451A37',
           berry: '#8A315D',
+          glow: '#A84372',
           accent: '#DDF47A',
         },
         surface: {
@@ -27,16 +28,19 @@ export default {
           inverse: '#FFF9F7',
         },
         type: {
-          feature: { DEFAULT: '#31592D', soft: '#E4F0D8' },
-          bug: { DEFAULT: '#7C2C59', soft: '#F5E0EC' },
+          feature: '#31592D',
+          bug: '#7C2C59',
         },
         due: {
-          safe: { DEFAULT: '#395746', soft: '#E6EFE8' },
-          warning: { DEFAULT: '#62530C', soft: '#FAF1BB' },
-          overdue: { DEFAULT: '#8C2141', soft: '#FBE1E7' },
-          neutral: { DEFAULT: '#5C5058', soft: '#EEE7EA' },
+          safe: '#395746',
+          warning: '#62530C',
+          overdue: '#8C2141',
+          neutral: '#5C5058',
         },
       },
+      backgroundImage: ({ theme }) => ({
+        project: `radial-gradient(ellipse at 99% 118%, ${theme('colors.brand.glow')} 0%, transparent 56%), linear-gradient(120deg, ${theme('colors.brand.primary')} 16%, ${theme('colors.brand.berry')} 100%)`,
+      }),
       fontFamily: {
         sans: ['var(--font-geist-sans, Geist)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-geist-mono, "Geist Mono")', 'ui-monospace', 'monospace'],
