@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { STAGES } from '../lib/tasks';
 import { readServerTaskSnapshot, readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
 import TaskDialog from './task-dialog';
+import TaskTypeLabel from './task-type-label';
 
 const dateFormatter = new Intl.DateTimeFormat('en', {
   month: 'short',
@@ -19,7 +20,8 @@ function TaskCard({ task, onOpen }) {
         className="block w-full rounded-card border border-surface-border bg-surface-card p-4 text-left hover:border-surface-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
         onClick={() => onOpen(task)}
       >
-        <span className="block break-words font-semibold leading-snug">{task.title}</span>
+        <TaskTypeLabel type={task.type} />
+        <span className="mt-1.5 block break-words font-semibold leading-snug">{task.title}</span>
         <span className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-meta text-ink-muted">
           <span>{task.assignee}</span>
           {task.dueDate && (

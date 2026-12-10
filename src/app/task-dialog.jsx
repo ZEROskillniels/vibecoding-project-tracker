@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { STAGES, TEAM } from '../lib/tasks';
+import { STAGES, TASK_TYPES, TEAM } from '../lib/tasks';
+import TaskTypeLabel from './task-type-label';
 
 const fieldClass = 'mt-1 w-full rounded-control border border-surface-control bg-surface-card px-3 py-2 text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 const secondaryButtonClass = 'rounded-full px-4 py-2 font-medium hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
@@ -85,13 +86,26 @@ export default function TaskDialog({ task, onSave, onDelete, onClose }) {
           <textarea name="description" rows={3} className={fieldClass} defaultValue={task?.description} />
         </label>
         <div className="grid gap-4 min-[480px]:grid-cols-2">
-          <label className="font-medium">
-            Type
-            <select name="type" className={fieldClass} defaultValue={task?.type ?? 'feature'}>
-              <option value="feature">Feature</option>
-              <option value="bug">Bug</option>
-            </select>
-          </label>
+          <fieldset className="min-w-0">
+            <legend className="font-medium">Type</legend>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {Object.keys(TASK_TYPES).map(type => (
+                <label key={type} className="relative cursor-pointer">
+                  <input
+                    type="radio"
+                    name="type"
+                    value={type}
+                    className="peer sr-only"
+                    defaultChecked={type === (task?.type ?? 'feature')}
+                    required
+                  />
+                  <span className="flex min-h-11 items-center justify-center rounded-control border border-surface-control px-2 py-2 peer-checked:border-brand-primary peer-checked:ring-1 peer-checked:ring-inset peer-checked:ring-brand-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-primary">
+                    <TaskTypeLabel type={type} />
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className="font-medium">
             Status
             <select name="status" className={fieldClass} defaultValue={task?.status ?? STAGES[0].id}>

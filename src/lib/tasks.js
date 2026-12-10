@@ -17,6 +17,8 @@ export const STAGES = [
   { id: 'done', label: 'Done' },
 ];
 
+export const TASK_TYPES = { feature: 'Feature', bug: 'Bug' };
+
 export const TEAM = ['Niels Dusle', 'Codex'];
 const [owner, aiTeammate] = TEAM;
 
