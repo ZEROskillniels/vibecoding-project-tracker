@@ -7,8 +7,28 @@ import TaskTypeLabel from './task-type-label';
 const fieldClass = 'mt-1 w-full rounded-control border border-surface-control bg-surface-card px-3 py-2 text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 const secondaryButtonClass = 'rounded-full px-4 py-2 font-medium hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 const deleteButtonClass = 'rounded-full px-4 py-2 font-semibold text-due-overdue hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-due-overdue';
+const CONTEXT_TOOLS = ['Claude', 'ChatGPT', 'Cursor', 'Lovable', 'Replit', 'Other'];
+const CONTEXT_TEMPLATE = '## Background\n\n## Constraints\n\n## Prompt\n\n## Outcome\n\n## Next step\n';
+const relativeTime = new Intl.RelativeTimeFormat('en', { style: 'short' });
 
-export default function TaskDialog({ task, onSave, onDelete, onClose }) {
+function ContextUpdatedAt({ value, now }) {
+  const updated = Date.parse(value);
+  if (!Number.isFinite(updated)) return 'No context updates yet';
+
+  const minutes = Math.max(0, Math.floor(((now ?? Date.now()) - updated) / 60_000));
+  let age = 'just now';
+  if (minutes >= 1440) {
+    age = relativeTime.format(-Math.floor(minutes / 1440), 'day');
+  } else if (minutes >= 60) {
+    age = relativeTime.format(-Math.floor(minutes / 60), 'hour');
+  } else if (minutes > 0) {
+    age = relativeTime.format(-minutes, 'minute');
+  }
+
+  return <>Last updated <time dateTime={value} title={new Date(updated).toLocaleString('en')}>{age}</time></>;
+}
+
+export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
   const dialogRef = useRef(null);
   const deleteButtonRef = useRef(null);
   const confirmDeleteRef = useRef(null);
@@ -36,6 +56,11 @@ export default function TaskDialog({ task, onSave, onDelete, onClose }) {
       return;
     }
 
+    const draftContext = fields.get('context');
+    const context = !task && draftContext === CONTEXT_TEMPLATE ? '' : draftContext;
+    const contextTool = fields.get('contextTool') || null;
+    const contextChanged = context !== (task?.context ?? '') || contextTool !== (task?.contextTool ?? null);
+
     const message = onSave({
       title,
       description: fields.get('description').trim(),
@@ -43,6 +68,9 @@ export default function TaskDialog({ task, onSave, onDelete, onClose }) {
       status: fields.get('status'),
       assignee: fields.get('assignee'),
       dueDate: fields.get('dueDate') || null,
+      context,
+      contextTool,
+      contextUpdatedAt: contextChanged ? new Date().toISOString() : (task?.contextUpdatedAt ?? null),
     });
 
     if (message) {
@@ -121,6 +149,35 @@ export default function TaskDialog({ task, onSave, onDelete, onClose }) {
           <label className="font-medium">
             Due date
             <input name="dueDate" type="date" className={fieldClass} defaultValue={task?.dueDate ?? ''} />
+          </label>
+        </div>
+        <div className="grid gap-3 border-t border-surface-border pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <label htmlFor="task-context" className="text-column-title font-semibold">Task context</label>
+            <p className="text-meta text-ink-muted">
+              <ContextUpdatedAt value={task?.contextUpdatedAt} now={now} />
+            </p>
+          </div>
+          <p id="context-help" className="text-meta text-ink-muted">
+            Capture your prompt, outcome, and next step in Markdown.
+          </p>
+          <textarea
+            id="task-context"
+            name="context"
+            aria-describedby="context-help"
+            rows={9}
+            className={fieldClass}
+            defaultValue={task ? (task.context ?? '') : CONTEXT_TEMPLATE}
+            placeholder={CONTEXT_TEMPLATE}
+          />
+          <label className="font-medium">
+            AI tool <span className="text-meta font-normal text-ink-muted">(optional)</span>
+            <select name="contextTool" className={fieldClass} defaultValue={task?.contextTool ?? ''}>
+              <option value="">Select a tool</option>
+              {CONTEXT_TOOLS.map(tool => (
+                <option key={tool} value={tool}>{tool === 'Other' ? 'Other (e.g. Codex)' : tool}</option>
+              ))}
+            </select>
           </label>
         </div>
         {error && <p role="alert" className="text-due-overdue">{error}</p>}

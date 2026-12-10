@@ -222,6 +222,7 @@ export default function ProjectBoard() {
       {editing && (
         <TaskDialog
           task={editing.task}
+          now={now}
           onSave={saveTask}
           onDelete={deleteTask}
           onClose={closeDialog}

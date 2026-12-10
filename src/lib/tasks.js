@@ -8,6 +8,9 @@
  * @property {string} assignee
  * @property {string|null} dueDate ISO YYYY-MM-DD
  * @property {string} createdDate ISO YYYY-MM-DD
+ * @property {string} [context] Markdown briefing
+ * @property {string|null} [contextTool] AI tool used for the context
+ * @property {string|null} [contextUpdatedAt] ISO timestamp of the last context change
  */
 
 export const STAGES = [
