@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, GripVertical } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getDueState } from '../lib/due-date';
 import { readServerSnapshot } from '../lib/local-storage';
@@ -11,8 +11,9 @@ import DeliverableBoard from './deliverable-board';
 import TaskDeadline from './task-deadline';
 import TaskDialog from './task-dialog';
 import TaskTypeLabel from './task-type-label';
+import useTaskDrag from './use-task-drag';
 
-function TaskCard({ task, now, onOpen, onHandoff }) {
+function TaskCard({ task, now, onOpen, onHandoff, drag }) {
   const initials = task.assignee.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
   const otherAssignees = TEAM.filter(name => name !== task.assignee);
   const dueState = getDueState(task, now);
@@ -25,19 +26,26 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
   }
 
   return (
-    <li data-due-state={dueState ?? undefined} className="task-card min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control">
+    <li
+      data-due-state={dueState ?? undefined}
+      data-dragging={drag.taskId === task.id ? 'true' : undefined}
+      className="task-card min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control data-[dragging=true]:opacity-60"
+    >
       <button
         type="button"
-        className="block w-full p-4 pb-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
+        draggable
+        className="block w-full cursor-grab p-4 pb-3 text-left active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
         onClick={() => onOpen(task)}
+        onDragStart={event => drag.start(event, task)}
+        onDragEnd={drag.end}
       >
         <span className="flex items-center justify-between gap-2">
           <TaskTypeLabel type={task.type} />
-          <span
-            aria-hidden="true"
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-column text-meta font-bold text-brand-primary"
-          >
-            {initials}
+          <span aria-hidden="true" className="flex items-center gap-2">
+            <GripVertical className="size-4 text-ink-muted" />
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-column text-meta font-bold text-brand-primary">
+              {initials}
+            </span>
           </span>
         </span>
         <span className="mt-1.5 block break-words font-semibold leading-snug">{task.title}</span>
@@ -79,11 +87,18 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
   );
 }
 
-function BoardColumn({ stage, tasks, now, onOpen, onHandoff }) {
+function BoardColumn({ stage, tasks, now, onOpen, onHandoff, drag }) {
   const headingId = `stage-${stage.id}`;
 
   return (
-    <section aria-labelledby={headingId} className="min-h-48 rounded-card bg-project p-[13px]">
+    <section
+      aria-labelledby={headingId}
+      data-drop-target={drag.target === stage.id ? 'true' : undefined}
+      className="min-h-48 rounded-card bg-project p-[13px] data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-inset data-[drop-target=true]:ring-brand-accent"
+      onDragOver={event => drag.over(event, stage)}
+      onDragLeave={event => drag.leave(event, stage)}
+      onDrop={event => drag.drop(event, stage)}
+    >
       <div className="mb-3 flex items-center justify-between gap-2 px-1 text-ink-inverse">
         <h3 id={headingId} className="text-column-title font-semibold">{stage.label}</h3>
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-primary font-mono text-meta">
@@ -93,7 +108,7 @@ function BoardColumn({ stage, tasks, now, onOpen, onHandoff }) {
       {tasks.length > 0 ? (
         <ul className="grid gap-3">
           {tasks.map(task => (
-            <TaskCard key={task.id} task={task} now={now} onOpen={onOpen} onHandoff={onHandoff} />
+            <TaskCard key={task.id} task={task} now={now} onOpen={onOpen} onHandoff={onHandoff} drag={drag} />
           ))}
         </ul>
       ) : (
@@ -110,9 +125,10 @@ export default function ProjectBoard() {
   const tasks = tasksFromSnapshot(snapshot);
   const [now, setNow] = useState(null);
   const [editing, setEditing] = useState(null);
-  const [handoffNotice, setHandoffNotice] = useState(null);
+  const [notice, setNotice] = useState(null);
   const addButtonRef = useRef(null);
   const finishedCount = tasks.filter(task => task.status === 'done').length;
+  const drag = useTaskDrag(moveTask);
 
   useEffect(() => {
     const refreshTime = () => setNow(Date.now());
@@ -126,18 +142,18 @@ export default function ProjectBoard() {
   }, []);
 
   useEffect(() => {
-    if (!handoffNotice) return;
-    const timer = setTimeout(() => setHandoffNotice(null), 6500);
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 6500);
     return () => clearTimeout(timer);
-  }, [handoffNotice]);
+  }, [notice]);
 
   function updateTask(task, fields) {
     const message = updateStoredTasks(task, current => current.map(item => (
       item.id === task.id ? { ...item, ...fields } : item
     )));
 
-    if (!message && fields.assignee !== task.assignee) {
-      setHandoffNotice({ message: `Task assigned to ${fields.assignee}.` });
+    if (!message && fields.assignee && fields.assignee !== task.assignee) {
+      setNotice({ message: `Task assigned to ${fields.assignee}.` });
     }
 
     return message;
@@ -146,7 +162,14 @@ export default function ProjectBoard() {
   function handOffTask(task, assignee) {
     if (!TEAM.includes(assignee) || assignee === task.assignee) return;
     const message = updateTask(task, { assignee });
-    if (message) setHandoffNotice({ message, error: true });
+    if (message) setNotice({ message, error: true });
+  }
+
+  function moveTask(task, stage) {
+    const message = updateTask(task, { status: stage.id });
+    setNotice(message
+      ? { message, error: true }
+      : { message: `Task moved to ${stage.label}.` });
   }
 
   function saveTask(fields) {
@@ -206,12 +229,19 @@ export default function ProjectBoard() {
       <DeliverableBoard />
 
       <section aria-labelledby="board-title" className="mt-6">
-        <h2 id="board-title" className="mb-3 text-panel-title font-semibold">Tasks</h2>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="board-title" className="text-panel-title font-semibold">Tasks</h2>
+          <p id="board-help" className="text-meta text-ink-muted">
+            Drag a card to move it, or use Status in the task dialog.
+          </p>
+        </div>
         <div
           role="region"
           aria-label="Kanban columns"
+          aria-describedby="board-help"
           tabIndex={0}
           className="overflow-x-auto rounded-card pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          onDragOver={drag.scrollAtEdge}
         >
           <div className="grid min-w-[59rem] grid-cols-4 gap-4">
             {STAGES.map(stage => (
@@ -222,6 +252,7 @@ export default function ProjectBoard() {
                 now={now}
                 onOpen={task => setEditing({ task })}
                 onHandoff={handOffTask}
+                drag={drag}
               />
             ))}
           </div>
@@ -237,9 +268,9 @@ export default function ProjectBoard() {
         />
       )}
       <div role="status" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end">
-        {handoffNotice && (
-          <p className={`max-w-sm rounded-card px-4 py-3 text-ink-inverse shadow-lg ${handoffNotice.error ? 'bg-due-overdue' : 'bg-brand-primary'}`}>
-            {handoffNotice.message}
+        {notice && (
+          <p className={`max-w-sm rounded-card px-4 py-3 text-ink-inverse shadow-lg ${notice.error ? 'bg-due-overdue' : 'bg-brand-primary'}`}>
+            {notice.message}
           </p>
         )}
       </div>
