@@ -1,51 +1,27 @@
-# Vibecoding Project Tracker — Hackathon Starter
+# VISIONkanban
 
 **VISIONkanban** is our Vibecoding Project Tracker for the UXDM Hackathon.
 
-You're forking this repo as the starting point for the **UXDM Hackathon 2026**. The goal of the hackathon is to ship a Vibecoding Project Tracker in ~3 hours: a Kanban-style tool that tracks your vibecoding tasks and stores the prompts that produced them.
-
-This starter gives you:
-
-- A pre-written **PRD** (`PRD.md`) — read it. You don't write the PRD this year; your Milestone 2 is to review it, fill in the TODOs (including your AI teammates), and commit.
-- A pre-written **DESIGN.md** with the design-system slots you fill in for M3 (right after or alongside M2).
-- A **Vite + React + Tailwind** scaffold with the boilerplate already configured.
-- The locked `Task` data model and `STAGES` constant in `src/App.jsx`.
-- A `useLocalStorage` hook so persistence is one line.
-- Empty TODO markers for every milestone, so AI tools can find them.
-
-What you build, starting at M4:
-
-- The four-column Kanban board.
-- The add / edit / delete modal.
-- The Prompt Context field (the differentiator).
-- The "Copy as Prompt Context" button (the demo's hero moment).
-- And everything else through M13.
+The tracker uses Next.js with the App Router, React, and Tailwind CSS. Its four-column board displays sample tasks using the hackathon data model. See [PRD.md](PRD.md) for product requirements and [DESIGN.md](DESIGN.md) for the visual system.
 
 ## Quick start
 
 ```bash
-# 1. Fork this repo on GitHub. Then clone YOUR fork:
-git clone https://github.com/<your-username>/<your-fork>.git
-cd <your-fork>
-
-# 2. Install dependencies
-npm install
-
-# 3. Run the dev server
+npm ci
 npm run dev
 ```
 
-Open the URL Vite prints (typically `http://localhost:5173`). You should see a placeholder page with the starter header and "Build the four-column board here · M4" in the middle. That's expected: M4 is your first build milestone.
+Open [localhost:3000](http://localhost:3000) or the port printed by Next.js. The board contains To Do, In Progress, Review, and Done. To test a production build, run `npm run build` and then `npm start`.
 
 ## Milestone workflow
 
-Every milestone ends with a git tag push. The Hackathon Portal dashboard watches your tags and updates the scoreboard in near real time.
+Each milestone uses the exact name from the hackathon slides as both the commit message and the Git tag. The Hackathon Portal tracks the milestone from the commit message.
 
 ```bash
 git add .
 git commit -m "<tag-name>"
 git tag <tag-name>
-git push --tags
+git push origin main refs/tags/<tag-name>
 ```
 
 Replace `<tag-name>` with the tag for the milestone you just finished — see the table below. Tag names are lowercase, hyphenated, exact.
@@ -60,8 +36,8 @@ Replace `<tag-name>` with the tag for the milestone you just finished — see th
 | 6   | `tag-style`            | Feature vs. bug visual distinction                                                               |
 | 7   | `task-owner`           | Assignee badge on each card (you or an AI teammate) + "Hand off to..." dropdown                  |
 | 8   | `due-tint`             | Cards change color as deadlines approach                                                         |
-| 9   | `context`              | Curated Context field on the task modal (paste-ready briefing)                                   |
-| 10  | `copy-prompt`          | One-click copy formatted prompt to clipboard                                                     |
+| 9   | `task-context`         | Curated Context field on the task modal (paste-ready briefing)                                   |
+| 10  | `copy-context`         | One-click copy formatted prompt to clipboard                                                     |
 | 11  | `project-deliverables` | Deliverable Anchor Board pinned above the Kanban                                                 |
 | 12  | `secret-sauce`         | The one thing that makes your tracker uniquely yours (open-ended)                                |
 | 13  | `pitch-ready`          | Demo dataset loaded, pitch rehearsed                                                             |
@@ -74,31 +50,28 @@ Replace `<tag-name>` with the tag for the milestone you just finished — see th
 ├── DESIGN.md           ← fill this in for M3 (alongside M2)
 ├── README.md           ← you are here
 ├── package.json
-├── vite.config.js
-├── tailwind.config.js  ← M3 design tokens land here too
+├── tailwind.config.js  ← design tokens
 ├── postcss.config.js
-├── index.html
 ├── .gitignore
 └── src/
-    ├── main.jsx        ← React entry point — don't change
-    ├── index.css       ← Tailwind directives — don't change
-    └── App.jsx         ← all your code goes here (or split into more files)
+    ├── app/            ← Next.js layout, board route, and global styles
+    └── lib/tasks.js    ← Task model, stages, team, and examples
 ```
 
 ## Deploy (any time after M3)
 
-Vercel's free tier deploys a Vite + React app in one click:
+Deploy the Next.js app from the Hackathon fork on Vercel.
 
 1. Go to [vercel.com](https://vercel.com), sign in with GitHub.
 2. Import your fork.
-3. Accept the defaults (Vite is auto-detected). Click Deploy.
+3. Check that the selected framework is Next.js and click Deploy.
 4. Drop the resulting URL into PRD §11.
 
 Re-deploys happen automatically on every push to `main`.
 
 ## A word about prompts
 
-Once M9 (`context`) is done, keep the Context field of each real task up to date as you work. By the end of the hackathon you should have a handful of curated context blocks on real tasks — those can become part of your Module 6 "Vibe Coding History" deliverable. Free credit, just by using your own tool.
+Once M9 (`task-context`) is done, keep the Context field of each real task up to date as you work. The curated context blocks can become part of the "Vibe Coding History" deliverable.
 
 ---
 

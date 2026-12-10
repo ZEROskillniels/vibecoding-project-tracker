@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply min-h-screen bg-surface-page font-sans text-body text-ink;
+}
+
+.project-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14rem -5rem auto auto;
+  width: 28rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 249 247 / 18%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2.625rem rgb(255 249 247 / 8%),
+    0 0 0 5.375rem rgb(255 249 247 / 6%),
+    0 0 0 8.125rem rgb(255 249 247 / 4%);
+  pointer-events: none;
+}
+
+.project-progress::-webkit-progress-bar {
+  background-color: rgb(255 249 247 / 25%);
+}
+
+.project-progress::-webkit-progress-value {
+  @apply rounded-full bg-brand-accent;
+}
+
+.project-progress::-moz-progress-bar {
+  @apply rounded-full bg-brand-accent;
+}
