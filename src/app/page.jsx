@@ -47,7 +47,7 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
         <details name="task-handoff" className="border-t border-surface-border px-4 py-2">
           <summary
             aria-label={`Hand off to another owner for ${task.title}`}
-            className="group flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-control font-medium text-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-details-marker]:hidden"
+            className="group flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-control text-meta text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-details-marker]:hidden"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-primary text-ink-inverse group-hover:bg-brand-berry">
               <ArrowLeftRight aria-hidden="true" className="size-4" />
