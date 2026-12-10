@@ -1,114 +1,82 @@
-# Vibecoding Project Tracker — Design
+# VISIONkanban — Design system
 
-**Status:** Hackathon starter design doc · fill in the **`<TODO>`** sections before you tag `design-done`.
+## 1. Visual direction
 
-**Why this file exists.** This tracker is your tool. It should look like *your* tool — not a generic Kanban with default Tailwind blue. Twenty minutes of design decisions here will be visible on every screen for as long as you use this tracker.
+VISIONkanban feels like a focused studio workspace, with a large blackberry-to-berry header above a quiet board of warm white cards.
 
-**Who owns this.** You. Fill it in right after (or alongside) the PRD review in M2. Before you start M4 (`data-model`), this file should be filled in and the colors should already be in `tailwind.config.js`.
-
----
-
-## 1. Mood / vibe
-
-One sentence that captures the feeling the tracker should leave you with.
-
-`<TODO>`
-
-Two or three references that capture the vibe (links to dribbble shots, screenshots of apps you admire, Pinterest boards — anything visual):
-
-- `<TODO>`
-- `<TODO>`
-- `<TODO>`
-
-Anti-references — what we are explicitly **not** trying to look like:
-
-- `<TODO>`
+The first reference dashboard informs the large title, colored header and rounded cards. The second informs the warm page surface, capsule buttons and consistent gutters. Cockpit informs the card hierarchy and click-to-edit interaction. Keep the gradient in the header so the board stays easy to scan.
 
 ## 2. Color palette
 
-These are the colors the build milestones will reference. Once chosen, paste the hex values into `tailwind.config.js` so you and your AI teammates can use Tailwind utility classes (e.g. `bg-brand-primary`, `border-due-warning`).
-
-### Brand
-
-| Token | Hex | Where it shows up |
+| Tailwind color | Hex | Role |
 |---|---|---|
-| `brand-primary` | `<TODO>` | Header, "+" button, focus rings |
-| `brand-accent` | `<TODO>` | Highlights, hover states, links |
-| `surface-page` | `<TODO>` | Page background |
-| `surface-card` | `<TODO>` | Card background |
-| `text-primary` | `<TODO>` | Body text |
-| `text-muted` | `<TODO>` | Captions, dates, counts |
+| `brand-primary` | `#451A37` | Blackberry for primary actions on light surfaces and the start of the header gradient |
+| `brand-berry` | `#8A315D` | Berry for the end of the header gradient and hover states for filled buttons |
+| `brand-accent` | `#DDF47A` | Chartreuse for the primary action inside the header |
+| `surface-page` | `#F7F2F1` | Warm off-white canvas |
+| `surface-column` | `#F1E8EB` | Pale mauve lanes and quiet hover surfaces |
+| `surface-card` | `#FFFCFA` | Task cards, deliverable cards and dialogs |
+| `surface-border` | `#D9C9D1` | Decorative dividers and card edges |
+| `surface-control` | `#8B7481` | Input borders and dashed empty-state boundaries |
+| `ink` | `#211923` | Primary text on light surfaces and chartreuse |
+| `ink-muted` | `#635460` | Secondary labels, dates and helper text on light surfaces |
+| `ink-inverse` | `#FFF9F7` | Text over blackberry, berry and the header gradient |
 
-### Task type (M6 `tag-style`)
+Use `bg-gradient-to-br from-brand-primary to-brand-berry` for the header. Pair a chartreuse button with `text-ink`. Pair a blackberry button with `text-ink-inverse`. The keyboard focus ring uses blackberry against light surfaces and chartreuse against the header, with a 2 px outline and 2 px offset.
 
-| Token | Hex | When used |
-|---|---|---|
-| `type-feature` | `<TODO>` | Cards tagged `feature` (accent stripe + icon) |
-| `type-bug` | `<TODO>` | Cards tagged `bug` (accent stripe + icon) |
+### Task type and due date
 
-### Due-date states (M8 `due-tint`)
+| Meaning | Foreground | Background | Icon and label |
+|---|---|---|---|
+| Feature | `type-feature` `#31592D` | `type-feature-soft` `#E4F0D8` | Sparkles · Feature |
+| Bug | `type-bug` `#7C2C59` | `type-bug-soft` `#F5E0EC` | Bug · Bug |
+| Scheduled | `due-safe` `#395746` | `due-safe-soft` `#E6EFE8` | Calendar · due date |
+| Due soon | `due-warning` `#62530C` | `due-warning-soft` `#FAF1BB` | Clock · Due soon |
+| Overdue | `due-overdue` `#8C2141` | `due-overdue-soft` `#FBE1E7` | Circle alert · Overdue |
+| Done | `due-neutral` `#5C5058` | `due-neutral-soft` `#EEE7EA` | Check · Done |
 
-| Token | Hex | When used |
-|---|---|---|
-| `due-safe` | `<TODO>` | More than 2 days out |
-| `due-warning` | `<TODO>` | Less than 24 hours |
-| `due-overdue` | `<TODO>` | Past due |
-| `due-neutral` | `<TODO>` | Done (overrides date) |
+Use task type on a labeled chip and deadline on a separate line with its date. A deadline under 24 hours uses the warning treatment. Upcoming deadlines outside that window use the calm treatment, including the 24–48 hour interval. Overdue tasks use the alarm treatment. Done takes precedence over all date states. A task without a date can omit the deadline line. Use the same icon and label wherever a state appears.
 
 ## 3. Typography
 
-| Role | Font | Why |
-|---|---|---|
-| Heading | `<TODO>` | `<TODO one sentence>` |
-| Body | `<TODO>` | `<TODO one sentence>` |
-| Monospace (tags, badges, code) | `<TODO>` | `<TODO one sentence>` |
+The scale uses a 16 px base and Major Third (1.250). Sizes below are shown at a 16 px root size. The Tailwind tokens use rem units. [Typescale](https://typescale.com/)
 
-Suggested sizes (override only if the design demands it):
+- **Geist** for headings, body and controls. Use weights 400, 500, 600 and 700 for a consistent hierarchy.
+- **Geist Mono** for task IDs and inline code. Use Geist for longer descriptions and the Markdown context editor.
 
-- Page title: 24 px / semibold
-- Section header: 16 px / semibold uppercase
-- Card title: 14 px / medium
-- Body: 14 px / regular
-- Caption: 12 px / regular muted
+| Tailwind utility | Size | Line height | Weight | Use |
+|---|---:|---:|---:|---|
+| `text-display` | 48.83 px | 1.08 | 600 | VISIONkanban page title on wide screens |
+| `text-page-title` | 39.06 px | 1.12 | 600 | Page title below the large breakpoint |
+| `text-panel-title` | 25 px | 1.24 | 600 | Section and dialog titles |
+| `text-column-title` | 20 px | 1.30 | 600 | Kanban lane headings and the wordmark |
+| `text-body` | 16 px | 1.50 | 400–600 | Body and inputs at 400, controls at 500, card titles at 600 |
+| `text-meta` | 12.8 px | 1.40 | 500 | Dates, task counts, initials and short badges |
 
-## 4. Component principles
+The display title uses slightly tighter tracking at −0.045 em. Keep labels and validation messages in sentence case. Body text and editable fields use at least 16 px. Task titles can wrap so the full task remains readable.
 
-One short sentence per element. These set the tone for the build phase. The modal and the anchor board should both feel like they came from this doc, whichever AI teammate generated them.
+## 4. Layout and components
 
-- **Cards:** `<TODO>` (e.g. "Light, almost weightless; the only weight is from a 1px border, no shadow except on hover.")
-- **Buttons:** `<TODO>` (e.g. "Solid fill, no gradient, generous padding, rounded-md.")
-- **Modal:** `<TODO>` (e.g. "Centered, max-width-md, slate-900 backdrop at 50% opacity.")
-- **Empty states:** `<TODO>` (e.g. "Dashed border, muted text, never sad.")
-- **Drag affordance (if used):** `<TODO>` (e.g. "None — we use a status dropdown.")
+- **Board.** Use a centered workspace up to 1440 px wide, with 32 px outer padding on wide screens and 16 px gutters. Give the header a 28 px radius and 32 px inner padding. Place the deliverables directly below it and align them with the four equal-width lanes. Keep lanes at least 224 px wide and allow horizontal board scrolling when needed.
+- **Cards.** Set task and deliverable cards to 16 px padding and an 18 px radius. Use a fine border and a light surface. Task cards show a readable title, labeled type, assignee initials and date when set. Use a text label or icon with every status color.
+- **Buttons and inputs.** Main actions use a pill radius, a 44 px minimum height and one clear verb. Inputs use a 12 px radius, a visible label and a control border. Use labeled Lucide icons where they help identify an action.
+- **Task dialog.** Use a light panel up to 560 px wide with a 24 px radius and clear field groups. Keep the task status near the assignee and due date. Put save and cancel together in the footer and give delete its own labeled action. The status select is the first way to move a task.
+- **Empty and feedback states.** Use a quiet dashed outline for an empty lane. Keep keyboard focus visible, restore focus to the card or trigger when the dialog closes, and confirm copy and handoff with short status text.
 
-## 5. Voice / microcopy
+## 5. Voice and microcopy
 
-Three lines of microcopy that capture the tone of the product. Keep it short — these are the words a stressed user reads at 11pm.
+Use short, direct English copy that matches the four Kanban stages.
 
 | Where | Text |
 |---|---|
-| "+" button label | `<TODO>` (e.g. "+ Task" or "Add task" or "New") |
-| Empty column placeholder | `<TODO>` (e.g. "Nothing here yet — keep going.") |
-| Toast after "Copy as Prompt Context" | `<TODO>` (e.g. "Copied. Now paste it into the AI.") |
-| Confirm-delete message | `<TODO>` (e.g. "Delete this task? You can't undo.") |
-| Handoff toast (M7 `task-owner`) | `<TODO>` (e.g. "Handed off to {name}. They've got it.") |
+| Primary action | Add task |
+| Empty column | No tasks in this stage. |
+| Clipboard action | Copy Context |
+| Copy confirmation | Context copied. |
+| Delete confirmation | Delete this task? This action is permanent. |
+| Handoff confirmation | Task assigned to {name}. |
+| Empty deliverable | Add link |
 
-## 6. Logo / wordmark
+## 6. Wordmark
 
-The tracker probably doesn't need a logo, but it does need a name and a wordmark style.
-
-- **Product name:** `<TODO>` (match PRD §11 project identity)
-- **Wordmark style:** `<TODO>` (e.g. "Just the name in the heading font, brand-primary color, no icon.")
-
-## 7. Out of scope (this hackathon)
-
-To keep design tight, the following are explicitly not part of `design-done`:
-
-- A dark mode toggle. Pick one mode and ship it.
-- Multiple themes. One brand, applied consistently.
-- Animations beyond a 200 ms fade on toast notifications.
-- A custom icon set. Use [Lucide icons](https://lucide.dev) via Tailwind classes if you need any.
-
----
-
-*DESIGN.md version: hackathon-starter v1*
+Set **VISIONkanban** in Geist at 20 px and weight 700, preserving the mixed-case spelling. Use blackberry on the page and the inverse text color inside the header. The page title uses the larger display style.
