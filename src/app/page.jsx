@@ -3,9 +3,11 @@
 import { ArrowLeftRight } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getDueState } from '../lib/due-date';
+import { readServerSnapshot } from '../lib/local-storage';
 import { STAGES, TEAM } from '../lib/tasks';
-import { readServerTaskSnapshot, readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
+import { readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
 import CopyContextButton from './copy-context-button';
+import DeliverableBoard from './deliverable-board';
 import TaskDeadline from './task-deadline';
 import TaskDialog from './task-dialog';
 import TaskTypeLabel from './task-type-label';
@@ -104,7 +106,7 @@ function BoardColumn({ stage, tasks, now, onOpen, onHandoff }) {
 }
 
 export default function ProjectBoard() {
-  const snapshot = useSyncExternalStore(subscribeToTasks, readTaskSnapshot, readServerTaskSnapshot);
+  const snapshot = useSyncExternalStore(subscribeToTasks, readTaskSnapshot, readServerSnapshot);
   const tasks = tasksFromSnapshot(snapshot);
   const [now, setNow] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -200,6 +202,8 @@ export default function ProjectBoard() {
           />
         </div>
       </header>
+
+      <DeliverableBoard />
 
       <section aria-labelledby="board-title" className="mt-6">
         <h2 id="board-title" className="mb-3 text-panel-title font-semibold">Tasks</h2>

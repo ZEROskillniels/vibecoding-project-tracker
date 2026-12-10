@@ -1,32 +1,9 @@
-import { EXAMPLE_TASKS } from './tasks';
+import { createLocalStorageStore } from './local-storage.js';
+import { EXAMPLE_TASKS } from './tasks.js';
 
-const STORAGE_KEY = 'vibetracker.tasks';
-const TASKS_CHANGED = 'visionkanban:tasks-changed';
-
-export function readTaskSnapshot() {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function readServerTaskSnapshot() {
-  return null;
-}
-
-export function subscribeToTasks(onChange) {
-  function onStorage(event) {
-    if (event.key === STORAGE_KEY || event.key === null) onChange();
-  }
-
-  window.addEventListener('storage', onStorage);
-  window.addEventListener(TASKS_CHANGED, onChange);
-  return () => {
-    window.removeEventListener('storage', onStorage);
-    window.removeEventListener(TASKS_CHANGED, onChange);
-  };
-}
+const taskStore = createLocalStorageStore('vibetracker.tasks');
+export const readTaskSnapshot = taskStore.read;
+export const subscribeToTasks = taskStore.subscribe;
 
 export function tasksFromSnapshot(snapshot) {
   try {
@@ -50,11 +27,10 @@ export function updateStoredTasks(expectedTask, update) {
   }
 
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(update(tasks)));
+    taskStore.write(update(tasks));
   } catch {
     return 'Your browser could not save the change. Check that site storage is available and try again.';
   }
 
-  window.dispatchEvent(new Event(TASKS_CHANGED));
   return null;
 }
