@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState, useSyncExternalStore } from 'react';
-import { STAGES } from '../lib/tasks';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { STAGES, TEAM } from '../lib/tasks';
 import { readServerTaskSnapshot, readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
 import TaskDialog from './task-dialog';
 import TaskTypeLabel from './task-type-label';
@@ -12,15 +12,26 @@ const dateFormatter = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 });
 
-function TaskCard({ task, onOpen }) {
+function TaskCard({ task, onOpen, onHandoff }) {
+  const initials = task.assignee.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+  const otherAssignees = TEAM.filter(name => name !== task.assignee);
+
   return (
-    <li className="min-w-0">
+    <li className="min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control">
       <button
         type="button"
-        className="block w-full rounded-card border border-surface-border bg-surface-card p-4 text-left hover:border-surface-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
+        className="block w-full rounded-card p-4 pb-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
         onClick={() => onOpen(task)}
       >
-        <TaskTypeLabel type={task.type} />
+        <span className="flex items-center justify-between gap-2">
+          <TaskTypeLabel type={task.type} />
+          <span
+            aria-hidden="true"
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-column text-meta font-bold text-brand-primary"
+          >
+            {initials}
+          </span>
+        </span>
         <span className="mt-1.5 block break-words font-semibold leading-snug">{task.title}</span>
         <span className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-meta text-ink-muted">
           <span>{task.assignee}</span>
@@ -29,11 +40,24 @@ function TaskCard({ task, onOpen }) {
           )}
         </span>
       </button>
+      {otherAssignees.length > 0 && (
+        <div className="border-t border-surface-border px-4 py-2.5">
+          <select
+            aria-label={`Hand off to another owner for ${task.title}`}
+            value=""
+            onChange={event => onHandoff(task, event.target.value)}
+            className="min-h-11 w-full rounded-control border border-surface-control bg-surface-card px-2.5 py-1.5 text-body font-medium text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            <option value="" disabled>Hand off to…</option>
+            {otherAssignees.map(name => <option key={name}>{name}</option>)}
+          </select>
+        </div>
+      )}
     </li>
   );
 }
 
-function BoardColumn({ stage, tasks, onOpen }) {
+function BoardColumn({ stage, tasks, onOpen, onHandoff }) {
   const headingId = `stage-${stage.id}`;
 
   return (
@@ -46,7 +70,9 @@ function BoardColumn({ stage, tasks, onOpen }) {
       </div>
       {tasks.length > 0 ? (
         <ul className="grid gap-3">
-          {tasks.map(task => <TaskCard key={task.id} task={task} onOpen={onOpen} />)}
+          {tasks.map(task => (
+            <TaskCard key={task.id} task={task} onOpen={onOpen} onHandoff={onHandoff} />
+          ))}
         </ul>
       ) : (
         <p className="rounded-card border border-dashed border-ink-inverse/50 p-4 text-meta text-ink-inverse">
@@ -61,16 +87,37 @@ export default function ProjectBoard() {
   const snapshot = useSyncExternalStore(subscribeToTasks, readTaskSnapshot, readServerTaskSnapshot);
   const tasks = tasksFromSnapshot(snapshot);
   const [editing, setEditing] = useState(null);
+  const [handoffNotice, setHandoffNotice] = useState(null);
   const addButtonRef = useRef(null);
   const finishedCount = tasks.filter(task => task.status === 'done').length;
 
+  useEffect(() => {
+    if (!handoffNotice) return;
+    const timer = setTimeout(() => setHandoffNotice(null), 6500);
+    return () => clearTimeout(timer);
+  }, [handoffNotice]);
+
+  function updateTask(task, fields) {
+    const message = updateStoredTasks(task, current => current.map(item => (
+      item.id === task.id ? { ...item, ...fields } : item
+    )));
+
+    if (!message && fields.assignee !== task.assignee) {
+      setHandoffNotice({ message: `Task assigned to ${fields.assignee}.` });
+    }
+
+    return message;
+  }
+
+  function handOffTask(task, assignee) {
+    if (!TEAM.includes(assignee) || assignee === task.assignee) return;
+    const message = updateTask(task, { assignee });
+    if (message) setHandoffNotice({ message, error: true });
+  }
+
   function saveTask(fields) {
     const task = editing.task;
-    if (task) {
-      return updateStoredTasks(task, current => current.map(item => (
-        item.id === task.id ? { ...item, ...fields } : item
-      )));
-    }
+    if (task) return updateTask(task, fields);
 
     const today = new Date();
     const createdDate = [
@@ -137,6 +184,7 @@ export default function ProjectBoard() {
                 stage={stage}
                 tasks={tasks.filter(task => task.status === stage.id)}
                 onOpen={task => setEditing({ task })}
+                onHandoff={handOffTask}
               />
             ))}
           </div>
@@ -150,6 +198,13 @@ export default function ProjectBoard() {
           onClose={closeDialog}
         />
       )}
+      <div role="status" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end">
+        {handoffNotice && (
+          <p className={`max-w-sm rounded-card px-4 py-3 text-ink-inverse shadow-lg ${handoffNotice.error ? 'bg-due-overdue' : 'bg-brand-primary'}`}>
+            {handoffNotice.message}
+          </p>
+        )}
+      </div>
     </main>
   );
 }
