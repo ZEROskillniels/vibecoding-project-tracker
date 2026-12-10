@@ -1,8 +1,8 @@
 'use client';
 
-import { ArrowLeftRight, GripVertical, Plus } from 'lucide-react';
+import { ArrowLeftRight, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { addStoredColumn, columnsFromSnapshot, readColumnSnapshot, subscribeToColumns } from '../lib/column-storage';
+import { addStoredColumn, columnsFromSnapshot, isCustomColumn, readColumnSnapshot, removeStoredColumn, subscribeToColumns } from '../lib/column-storage';
 import { getDueState } from '../lib/due-date';
 import { readServerSnapshot } from '../lib/local-storage';
 import { TEAM } from '../lib/tasks';
@@ -89,7 +89,7 @@ function TaskCard({ task, now, onOpen, onHandoff, drag }) {
   );
 }
 
-function BoardColumn({ stage, tasks, now, onOpen, onHandoff, drag }) {
+function BoardColumn({ stage, tasks, now, onOpen, onHandoff, onDelete, drag }) {
   const headingId = `stage-${stage.id}`;
 
   return (
@@ -103,9 +103,22 @@ function BoardColumn({ stage, tasks, now, onOpen, onHandoff, drag }) {
     >
       <div className="mb-3 flex items-center justify-between gap-2 px-1 text-ink-inverse">
         <h3 id={headingId} className="min-w-0 text-column-title font-semibold [overflow-wrap:anywhere]">{stage.label}</h3>
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-primary font-mono text-meta">
-          {tasks.length}
-        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="grid size-7 place-items-center rounded-full bg-brand-primary font-mono text-meta">
+            {tasks.length}
+          </span>
+          {isCustomColumn(stage.id) && (
+            <button
+              type="button"
+              aria-label={`Delete column ${stage.label}`}
+              title="Delete column"
+              className="grid size-7 place-items-center rounded-full hover:bg-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink-inverse"
+              onClick={() => onDelete(stage)}
+            >
+              <Trash2 aria-hidden="true" className="size-4" />
+            </button>
+          )}
+        </div>
       </div>
       {tasks.length > 0 ? (
         <ul className="grid gap-3">
@@ -125,13 +138,14 @@ function BoardColumn({ stage, tasks, now, onOpen, onHandoff, drag }) {
 export default function ProjectBoard() {
   const snapshot = useSyncExternalStore(subscribeToTasks, readTaskSnapshot, readServerSnapshot);
   const columnSnapshot = useSyncExternalStore(subscribeToColumns, readColumnSnapshot, readServerSnapshot);
-  const tasks = tasksFromSnapshot(snapshot);
   const columns = columnsFromSnapshot(columnSnapshot);
+  const tasks = tasksFromSnapshot(snapshot, columns);
   const [now, setNow] = useState(null);
   const [editing, setEditing] = useState(null);
-  const [addingColumn, setAddingColumn] = useState(false);
+  const [columnDialog, setColumnDialog] = useState(null);
   const [notice, setNotice] = useState(null);
   const addButtonRef = useRef(null);
+  const addColumnButtonRef = useRef(null);
   const boardViewportRef = useRef(null);
   const finishedCount = tasks.filter(task => task.status === 'done').length;
   const drag = useTaskDrag(moveTask);
@@ -179,6 +193,18 @@ export default function ProjectBoard() {
   }
 
   async function saveColumn(name) {
+    const column = columnDialog.column;
+    if (column) {
+      const message = await removeStoredColumn(column.id);
+      if (message) return message;
+
+      setNotice({ message: `Deleted the “${column.label}” column.` });
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) addColumnButtonRef.current?.focus({ preventScroll: true });
+      });
+      return null;
+    }
+
     const message = await addStoredColumn(name);
     if (message) return message;
 
@@ -256,8 +282,9 @@ export default function ProjectBoard() {
           </div>
           <button
             type="button"
+            ref={addColumnButtonRef}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-accent px-4 font-semibold text-ink hover:bg-brand-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
-            onClick={() => setAddingColumn(true)}
+            onClick={() => setColumnDialog({ column: null })}
           >
             <Plus aria-hidden="true" className="size-4" /> Add column
           </button>
@@ -280,6 +307,7 @@ export default function ProjectBoard() {
                 now={now}
                 onOpen={task => setEditing({ task })}
                 onHandoff={handOffTask}
+                onDelete={column => setColumnDialog({ column })}
                 drag={drag}
               />
             ))}
@@ -296,7 +324,9 @@ export default function ProjectBoard() {
           onClose={closeDialog}
         />
       )}
-      {addingColumn && <ColumnDialog onSave={saveColumn} onClose={() => setAddingColumn(false)} />}
+      {columnDialog && (
+        <ColumnDialog column={columnDialog.column} onSave={saveColumn} onClose={() => setColumnDialog(null)} />
+      )}
       <div role="status" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end">
         {notice && (
           <p className={`max-w-sm break-words rounded-card px-4 py-3 text-ink-inverse shadow-lg ${notice.error ? 'bg-due-overdue' : 'bg-brand-primary'}`}>

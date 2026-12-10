@@ -7,6 +7,10 @@ const columnStore = createLocalStorageStore(columnKey);
 export const readColumnSnapshot = columnStore.read;
 export const subscribeToColumns = columnStore.subscribe;
 
+export function isCustomColumn(id) {
+  return id.startsWith('column-');
+}
+
 export function columnsFromSnapshot(snapshot) {
   try {
     const stored = JSON.parse(snapshot);
@@ -14,7 +18,7 @@ export function columnsFromSnapshot(snapshot) {
       const ids = new Set(STAGES.map(stage => stage.id));
       const customColumns = stored.filter(column => {
         if (typeof column?.id !== 'string' || typeof column.label !== 'string' ||
-          !column.id.startsWith('column-') || !column.label.trim() || ids.has(column.id)) {
+          !isCustomColumn(column.id) || !column.label.trim() || ids.has(column.id)) {
           return false;
         }
         ids.add(column.id);
@@ -28,18 +32,26 @@ export function columnsFromSnapshot(snapshot) {
   return STAGES;
 }
 
-export async function addStoredColumn(label) {
-  function appendColumn() {
+async function updateStoredColumns(update) {
+  function writeColumns() {
     const customColumns = columnsFromSnapshot(readColumnSnapshot()).slice(STAGES.length);
-    const column = { id: `column-${crypto.randomUUID()}`, label };
-    columnStore.write([...customColumns, column]);
+    columnStore.write(update(customColumns));
   }
 
   try {
-    if (navigator.locks) await navigator.locks.request(columnKey, appendColumn);
-    else appendColumn();
+    if (navigator.locks) await navigator.locks.request(columnKey, writeColumns);
+    else writeColumns();
   } catch {
-    return 'Your browser could not save the column. Check that site storage is available and try again.';
+    return 'Your browser could not save the change. Check that site storage is available and try again.';
   }
   return null;
+}
+
+export function addStoredColumn(label) {
+  return updateStoredColumns(columns => [...columns, { id: `column-${crypto.randomUUID()}`, label }]);
+}
+
+export function removeStoredColumn(id) {
+  if (!isCustomColumn(id)) return 'Only custom columns can be deleted.';
+  return updateStoredColumns(columns => columns.filter(column => column.id !== id));
 }
