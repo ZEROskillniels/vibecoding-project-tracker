@@ -74,6 +74,7 @@ body {
 
 .task-deadline {
   color: var(--deadline-color);
+  color: color-mix(in srgb, var(--deadline-color), theme('colors.ink.DEFAULT') 20%);
 }
 
 .task-card > button {

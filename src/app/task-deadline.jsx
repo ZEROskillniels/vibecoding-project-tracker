@@ -20,7 +20,7 @@ export default function TaskDeadline({ dueDate, state }) {
   const date = Date.parse(dueDate);
 
   return (
-    <span className="task-deadline inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold">
+    <span className="task-deadline inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold">
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {label && <span>{label}</span>}
       {Number.isFinite(date) && (
