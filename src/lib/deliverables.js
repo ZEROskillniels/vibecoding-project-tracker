@@ -1,9 +1,15 @@
 import { createLocalStorageStore } from './local-storage.js';
 
+const ANCHOR_STORAGE_VERSION = 2;
+
 const ANCHORS = [
   { id: 'presentation', label: 'Presentation', url: null },
   { id: 'demo', label: 'Demo', url: 'https://visionkanban.vercel.app/' },
-  { id: 'report', label: 'Report', url: null },
+  {
+    id: 'report',
+    label: 'Report',
+    url: 'https://github.com/ZEROskillniels/vibecoding-project-tracker/blob/main/output/pdf/visionkanban-hackathon-report.pdf',
+  },
   {
     id: 'documentation',
     label: 'Documentation',
@@ -24,14 +30,14 @@ function isWebUrl(value) {
 
 export function anchorsFromSnapshot(snapshot) {
   let stored = [];
-  let legacy = false;
+  let storedVersion = 0;
   try {
     const parsed = JSON.parse(snapshot);
     if (Array.isArray(parsed)) {
       stored = parsed;
-      legacy = true;
     } else if (Array.isArray(parsed?.anchors)) {
       stored = parsed.anchors;
+      storedVersion = parsed.version ?? 1;
     }
   } catch {
     // Keep the four fixed slots available if their stored data is malformed.
@@ -39,8 +45,10 @@ export function anchorsFromSnapshot(snapshot) {
 
   return ANCHORS.map(anchor => {
     const saved = stored.find(item => item?.id === anchor.id);
-    // Older snapshots used null for unfilled slots. New snapshots can clear a default explicitly.
-    if (isWebUrl(saved?.url) || (!legacy && saved?.url === null)) {
+    // Version 1 had defaults for Demo and Documentation. Report was unfilled.
+    const canClearDefault = storedVersion === ANCHOR_STORAGE_VERSION ||
+      (storedVersion === 1 && (anchor.id === 'demo' || anchor.id === 'documentation'));
+    if (isWebUrl(saved?.url) || (canClearDefault && saved?.url === null)) {
       return { ...anchor, url: saved.url };
     }
     return anchor;
@@ -58,7 +66,10 @@ export function saveAnchorUrl(id, previousUrl, value) {
   if (anchor.url !== previousUrl) return 'This link changed in another tab. Press Escape to load the latest link.';
 
   try {
-    anchorStore.write({ anchors: anchors.map(item => item.id === id ? { ...item, url } : item) });
+    anchorStore.write({
+      version: ANCHOR_STORAGE_VERSION,
+      anchors: anchors.map(item => item.id === id ? { ...item, url } : item),
+    });
   } catch {
     return 'Your browser could not save the link. Check that site storage is available and try again.';
   }
