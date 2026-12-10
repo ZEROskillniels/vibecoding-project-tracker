@@ -65,3 +65,24 @@ body {
 .task-deadline {
   color: var(--deadline-color);
 }
+
+.task-card > button {
+  border-radius: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .task-card:hover {
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .task-card {
+      transition:
+        border-color 150ms ease,
+        border-top-left-radius 180ms ease-out,
+        border-top-right-radius 180ms ease-out 80ms,
+        border-bottom-right-radius 180ms ease-out 160ms,
+        border-bottom-left-radius 180ms ease-out 240ms;
+    }
+  }
+}

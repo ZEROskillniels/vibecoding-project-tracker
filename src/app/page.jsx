@@ -28,7 +28,7 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
     <li data-due-state={dueState ?? undefined} className="task-card min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control">
       <button
         type="button"
-        className="block w-full rounded-card p-4 pb-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
+        className="block w-full p-4 pb-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
         onClick={() => onOpen(task)}
       >
         <span className="flex items-center justify-between gap-2">
