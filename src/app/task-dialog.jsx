@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { STAGES, TASK_TYPES, TEAM } from '../lib/tasks';
+import { TASK_TYPES, TEAM } from '../lib/tasks';
 import CopyContextButton from './copy-context-button';
 import TaskTypeLabel from './task-type-label';
 
@@ -29,7 +29,7 @@ function ContextUpdatedAt({ value, now }) {
   return <>Last updated <time dateTime={value} title={new Date(updated).toLocaleString('en')}>{age}</time></>;
 }
 
-export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
+export default function TaskDialog({ task, columns, now, onSave, onDelete, onClose }) {
   const dialogRef = useRef(null);
   const formRef = useRef(null);
   const deleteButtonRef = useRef(null);
@@ -151,8 +151,8 @@ export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
           </fieldset>
           <label className="font-medium">
             Status
-            <select name="status" className={fieldClass} defaultValue={task?.status ?? STAGES[0].id}>
-              {STAGES.map(stage => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
+            <select name="status" className={fieldClass} defaultValue={task?.status ?? columns[0].id}>
+              {columns.map(column => <option key={column.id} value={column.id}>{column.label}</option>)}
             </select>
           </label>
           <label className="font-medium">

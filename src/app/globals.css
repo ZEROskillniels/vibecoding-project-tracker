@@ -34,6 +34,16 @@ body {
   @apply rounded-full bg-brand-accent;
 }
 
+.kanban-grid {
+  --column-gap: 1rem;
+  display: grid;
+  min-width: 59rem;
+  grid-auto-flow: column;
+  /* Match the four-column layout and extend it horizontally for additional columns. */
+  grid-auto-columns: calc((100% - 3 * var(--column-gap)) / 4);
+  gap: var(--column-gap);
+}
+
 .task-type-label[data-task-type='feature'] {
   @apply text-type-feature;
 }

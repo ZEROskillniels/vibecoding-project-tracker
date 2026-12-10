@@ -4,7 +4,7 @@
  * @property {string} title
  * @property {string} description
  * @property {'feature'|'bug'} type
- * @property {'todo'|'in-progress'|'review'|'done'} status
+ * @property {string} status ID of a board column
  * @property {string} assignee
  * @property {string|null} dueDate ISO YYYY-MM-DD
  * @property {string} createdDate ISO YYYY-MM-DD

@@ -1,11 +1,13 @@
 'use client';
 
-import { ArrowLeftRight, GripVertical } from 'lucide-react';
+import { ArrowLeftRight, GripVertical, Plus } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { addStoredColumn, columnsFromSnapshot, readColumnSnapshot, subscribeToColumns } from '../lib/column-storage';
 import { getDueState } from '../lib/due-date';
 import { readServerSnapshot } from '../lib/local-storage';
-import { STAGES, TEAM } from '../lib/tasks';
+import { TEAM } from '../lib/tasks';
 import { readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
+import ColumnDialog from './column-dialog';
 import CopyContextButton from './copy-context-button';
 import DeliverableBoard from './deliverable-board';
 import TaskDeadline from './task-deadline';
@@ -94,13 +96,13 @@ function BoardColumn({ stage, tasks, now, onOpen, onHandoff, drag }) {
     <section
       aria-labelledby={headingId}
       data-drop-target={drag.target === stage.id ? 'true' : undefined}
-      className="min-h-48 rounded-card bg-project p-[13px] data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-inset data-[drop-target=true]:ring-brand-accent"
+      className="min-h-48 min-w-0 rounded-card bg-project p-[13px] data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-inset data-[drop-target=true]:ring-brand-accent"
       onDragOver={event => drag.over(event, stage)}
       onDragLeave={event => drag.leave(event, stage)}
       onDrop={event => drag.drop(event, stage)}
     >
       <div className="mb-3 flex items-center justify-between gap-2 px-1 text-ink-inverse">
-        <h3 id={headingId} className="text-column-title font-semibold">{stage.label}</h3>
+        <h3 id={headingId} className="min-w-0 text-column-title font-semibold [overflow-wrap:anywhere]">{stage.label}</h3>
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-primary font-mono text-meta">
           {tasks.length}
         </span>
@@ -122,11 +124,15 @@ function BoardColumn({ stage, tasks, now, onOpen, onHandoff, drag }) {
 
 export default function ProjectBoard() {
   const snapshot = useSyncExternalStore(subscribeToTasks, readTaskSnapshot, readServerSnapshot);
+  const columnSnapshot = useSyncExternalStore(subscribeToColumns, readColumnSnapshot, readServerSnapshot);
   const tasks = tasksFromSnapshot(snapshot);
+  const columns = columnsFromSnapshot(columnSnapshot);
   const [now, setNow] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [addingColumn, setAddingColumn] = useState(false);
   const [notice, setNotice] = useState(null);
   const addButtonRef = useRef(null);
+  const boardViewportRef = useRef(null);
   const finishedCount = tasks.filter(task => task.status === 'done').length;
   const drag = useTaskDrag(moveTask);
 
@@ -170,6 +176,18 @@ export default function ProjectBoard() {
     setNotice(message
       ? { message, error: true }
       : { message: `Task moved to ${stage.label}.` });
+  }
+
+  async function saveColumn(name) {
+    const message = await addStoredColumn(name);
+    if (message) return message;
+
+    setNotice({ message: `Added the “${name}” column.` });
+    requestAnimationFrame(() => {
+      const viewport = boardViewportRef.current;
+      if (viewport) viewport.scrollLeft = viewport.scrollWidth;
+    });
+    return null;
   }
 
   function saveTask(fields) {
@@ -229,22 +247,32 @@ export default function ProjectBoard() {
       <DeliverableBoard />
 
       <section aria-labelledby="board-title" className="mt-6">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="board-title" className="text-panel-title font-semibold">Tasks</h2>
-          <p id="board-help" className="text-meta text-ink-muted">
-            Drag a card to move it, or use Status in the task dialog.
-          </p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 id="board-title" className="text-panel-title font-semibold">Tasks</h2>
+            <p id="board-help" className="text-meta text-ink-muted">
+              Drag a card to move it, or use Status in the task dialog.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-control bg-surface-card px-4 font-semibold text-brand-primary hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+            onClick={() => setAddingColumn(true)}
+          >
+            <Plus aria-hidden="true" className="size-4" /> Add column
+          </button>
         </div>
         <div
+          ref={boardViewportRef}
           role="region"
           aria-label="Kanban columns"
           aria-describedby="board-help"
           tabIndex={0}
-          className="overflow-x-auto rounded-card pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          className="relative overflow-x-auto rounded-card pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
           onDragOver={drag.scrollAtEdge}
         >
-          <div className="grid min-w-[59rem] grid-cols-4 gap-4">
-            {STAGES.map(stage => (
+          <div className="kanban-grid">
+            {columns.map(stage => (
               <BoardColumn
                 key={stage.id}
                 stage={stage}
@@ -261,15 +289,17 @@ export default function ProjectBoard() {
       {editing && (
         <TaskDialog
           task={editing.task}
+          columns={columns}
           now={now}
           onSave={saveTask}
           onDelete={deleteTask}
           onClose={closeDialog}
         />
       )}
+      {addingColumn && <ColumnDialog onSave={saveColumn} onClose={() => setAddingColumn(false)} />}
       <div role="status" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end">
         {notice && (
-          <p className={`max-w-sm rounded-card px-4 py-3 text-ink-inverse shadow-lg ${notice.error ? 'bg-due-overdue' : 'bg-brand-primary'}`}>
+          <p className={`max-w-sm break-words rounded-card px-4 py-3 text-ink-inverse shadow-lg ${notice.error ? 'bg-due-overdue' : 'bg-brand-primary'}`}>
             {notice.message}
           </p>
         )}
