@@ -29,8 +29,8 @@ Use `bg-project` for the header and each lane. Set lane headings and counts in `
 
 | Meaning | Foreground | Icon and label |
 |---|---|---|
-| Feature | `type-feature` `#31592D` | Sparkle · Feature |
-| Bug | `type-bug` `#7C2C59` | Diamond · Bug |
+| Feature | `type-feature` `#31592D` | Rocket · Feature |
+| Bug | `type-bug` `#7C2C59` | Warning triangle · Bug |
 | Scheduled | `due-safe` `#395746` | Calendar · due date |
 | Due soon | `due-warning` `#62530C` | Clock · Due soon |
 | Overdue | `due-overdue` `#8C2141` | Circle alert · Overdue |

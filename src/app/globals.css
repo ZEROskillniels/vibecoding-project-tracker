@@ -41,11 +41,3 @@ body {
 .task-type-label[data-task-type='bug'] {
   @apply text-type-bug;
 }
-
-[data-task-type='feature'] .task-type-mark {
-  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
-}
-
-[data-task-type='bug'] .task-type-mark {
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
