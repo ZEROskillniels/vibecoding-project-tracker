@@ -36,7 +36,7 @@ Use `bg-project` for the header and each lane. Set lane headings and counts in `
 | Overdue | `due-overdue` `#8C2141` | Circle alert · Overdue |
 | Done | `due-neutral` `#5C5058` | Check · Done |
 
-Use colored icon-and-text labels directly on the card surface. Put task type above the title and deadline below it. A deadline under 24 hours uses the warning treatment. Upcoming deadlines outside that window use the calm treatment, including the 24–48 hour interval. Overdue tasks use the alarm treatment. Done takes precedence over all date states. A task without a date can omit the deadline line. Use the same icon and label wherever a state appears.
+Use colored icon-and-text labels directly on the card surface. Put task type above the title and deadline below it. Repeat the deadline color along the card's leading edge. A date remains open until the next midnight in the viewer's local time zone. A deadline under 24 hours uses the warning treatment. Upcoming deadlines outside that window use the calm treatment, including the 24–48 hour interval. Overdue tasks use the alarm treatment. Done takes precedence over all date states. Open tasks without dates omit the deadline marker. Use the same icon and label wherever a state appears.
 
 ## 3. Typography
 

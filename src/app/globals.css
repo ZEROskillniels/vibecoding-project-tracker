@@ -41,3 +41,27 @@ body {
 .task-type-label[data-task-type='bug'] {
   @apply text-type-bug;
 }
+
+.task-card[data-due-state='safe'] {
+  --deadline-color: theme('colors.due.safe');
+}
+
+.task-card[data-due-state='warning'] {
+  --deadline-color: theme('colors.due.warning');
+}
+
+.task-card[data-due-state='overdue'] {
+  --deadline-color: theme('colors.due.overdue');
+}
+
+.task-card[data-due-state='neutral'] {
+  --deadline-color: theme('colors.due.neutral');
+}
+
+.task-card[data-due-state] {
+  border-inline-start: 3px solid var(--deadline-color);
+}
+
+.task-deadline {
+  color: var(--deadline-color);
+}

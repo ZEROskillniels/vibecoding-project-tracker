@@ -1,23 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { getDueState } from '../lib/due-date';
 import { STAGES, TEAM } from '../lib/tasks';
 import { readServerTaskSnapshot, readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
+import TaskDeadline from './task-deadline';
 import TaskDialog from './task-dialog';
 import TaskTypeLabel from './task-type-label';
 
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-
-function TaskCard({ task, onOpen, onHandoff }) {
+function TaskCard({ task, now, onOpen, onHandoff }) {
   const initials = task.assignee.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
   const otherAssignees = TEAM.filter(name => name !== task.assignee);
+  const dueState = getDueState(task, now);
 
   return (
-    <li className="min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control">
+    <li data-due-state={dueState ?? undefined} className="task-card min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control">
       <button
         type="button"
         className="block w-full rounded-card p-4 pb-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary"
@@ -35,9 +32,7 @@ function TaskCard({ task, onOpen, onHandoff }) {
         <span className="mt-1.5 block break-words font-semibold leading-snug">{task.title}</span>
         <span className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-meta text-ink-muted">
           <span>{task.assignee}</span>
-          {task.dueDate && (
-            <time dateTime={task.dueDate}>{dateFormatter.format(new Date(task.dueDate))}</time>
-          )}
+          <TaskDeadline dueDate={task.dueDate} state={dueState} />
         </span>
       </button>
       {otherAssignees.length > 0 && (
@@ -57,7 +52,7 @@ function TaskCard({ task, onOpen, onHandoff }) {
   );
 }
 
-function BoardColumn({ stage, tasks, onOpen, onHandoff }) {
+function BoardColumn({ stage, tasks, now, onOpen, onHandoff }) {
   const headingId = `stage-${stage.id}`;
 
   return (
@@ -71,7 +66,7 @@ function BoardColumn({ stage, tasks, onOpen, onHandoff }) {
       {tasks.length > 0 ? (
         <ul className="grid gap-3">
           {tasks.map(task => (
-            <TaskCard key={task.id} task={task} onOpen={onOpen} onHandoff={onHandoff} />
+            <TaskCard key={task.id} task={task} now={now} onOpen={onOpen} onHandoff={onHandoff} />
           ))}
         </ul>
       ) : (
@@ -86,10 +81,22 @@ function BoardColumn({ stage, tasks, onOpen, onHandoff }) {
 export default function ProjectBoard() {
   const snapshot = useSyncExternalStore(subscribeToTasks, readTaskSnapshot, readServerTaskSnapshot);
   const tasks = tasksFromSnapshot(snapshot);
+  const [now, setNow] = useState(null);
   const [editing, setEditing] = useState(null);
   const [handoffNotice, setHandoffNotice] = useState(null);
   const addButtonRef = useRef(null);
   const finishedCount = tasks.filter(task => task.status === 'done').length;
+
+  useEffect(() => {
+    const refreshTime = () => setNow(Date.now());
+    refreshTime();
+    const timer = setInterval(refreshTime, 30_000);
+    document.addEventListener('visibilitychange', refreshTime);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshTime);
+    };
+  }, []);
 
   useEffect(() => {
     if (!handoffNotice) return;
@@ -183,6 +190,7 @@ export default function ProjectBoard() {
                 key={stage.id}
                 stage={stage}
                 tasks={tasks.filter(task => task.status === stage.id)}
+                now={now}
                 onOpen={task => setEditing({ task })}
                 onHandoff={handOffTask}
               />
