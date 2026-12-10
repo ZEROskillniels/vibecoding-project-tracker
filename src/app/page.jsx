@@ -256,7 +256,7 @@ export default function ProjectBoard() {
           </div>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-control bg-surface-card px-4 font-semibold text-brand-primary hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-accent px-4 font-semibold text-ink hover:bg-brand-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
             onClick={() => setAddingColumn(true)}
           >
             <Plus aria-hidden="true" className="size-4" /> Add column
