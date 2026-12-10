@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getDueState } from '../lib/due-date';
 import { STAGES, TEAM } from '../lib/tasks';
 import { readServerTaskSnapshot, readTaskSnapshot, subscribeToTasks, tasksFromSnapshot, updateStoredTasks } from '../lib/task-storage';
+import CopyContextButton from './copy-context-button';
 import TaskDeadline from './task-deadline';
 import TaskDialog from './task-dialog';
 import TaskTypeLabel from './task-type-label';
@@ -43,32 +44,35 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
           <TaskDeadline dueDate={task.dueDate} state={dueState} />
         </span>
       </button>
-      {otherAssignees.length > 0 && (
-        <details name="task-handoff" className="border-t border-surface-border px-4 py-2">
-          <summary
-            aria-label={`Hand off to another owner for ${task.title}`}
-            className="group flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-control text-meta text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-details-marker]:hidden"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-primary text-ink-inverse group-hover:bg-brand-berry">
-              <ArrowLeftRight aria-hidden="true" className="size-4" />
-            </span>
-            <span>Hand off to…</span>
-          </summary>
-          <ul className="mt-1 grid gap-1">
-            {otherAssignees.map(name => (
-              <li key={name}>
-                <button
-                  type="button"
-                  className="min-h-11 w-full rounded-control px-3 text-left font-medium hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
-                  onClick={event => chooseAssignee(event, name)}
-                >
-                  {name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <div className="flex flex-wrap items-start justify-between gap-x-1 border-t border-surface-border px-4 py-2">
+        {otherAssignees.length > 0 && (
+          <details name="task-handoff">
+            <summary
+              aria-label={`Hand off to another owner for ${task.title}`}
+              className="group flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-control text-meta text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-details-marker]:hidden"
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-primary text-ink-inverse group-hover:bg-brand-berry">
+                <ArrowLeftRight aria-hidden="true" className="size-4" />
+              </span>
+              <span>Hand off to…</span>
+            </summary>
+            <ul className="mt-1 grid gap-1">
+              {otherAssignees.map(name => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    className="min-h-11 w-full rounded-control px-3 text-left font-medium hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
+                    onClick={event => chooseAssignee(event, name)}
+                  >
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <CopyContextButton getTask={() => task} taskTitle={task.title} />
+      </div>
     </li>
   );
 }

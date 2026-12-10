@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { STAGES, TASK_TYPES, TEAM } from '../lib/tasks';
+import CopyContextButton from './copy-context-button';
 import TaskTypeLabel from './task-type-label';
 
 const fieldClass = 'mt-1 w-full rounded-control border border-surface-control bg-surface-card px-3 py-2 text-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
@@ -30,6 +31,7 @@ function ContextUpdatedAt({ value, now }) {
 
 export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
   const dialogRef = useRef(null);
+  const formRef = useRef(null);
   const deleteButtonRef = useRef(null);
   const confirmDeleteRef = useRef(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -44,6 +46,20 @@ export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
     if (confirmingDelete) confirmDeleteRef.current.focus();
   }, [confirmingDelete]);
 
+  function readContext(fields) {
+    const draft = fields.get('context');
+    return !task && draft === CONTEXT_TEMPLATE ? '' : draft;
+  }
+
+  function readDraftForCopy() {
+    const fields = new FormData(formRef.current);
+    return {
+      title: fields.get('title').trim(),
+      description: fields.get('description').trim(),
+      context: readContext(fields),
+    };
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -56,8 +72,7 @@ export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
       return;
     }
 
-    const draftContext = fields.get('context');
-    const context = !task && draftContext === CONTEXT_TEMPLATE ? '' : draftContext;
+    const context = readContext(fields);
     const contextTool = fields.get('contextTool') || null;
     const contextChanged = context !== (task?.context ?? '') || contextTool !== (task?.contextTool ?? null);
 
@@ -104,7 +119,7 @@ export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
           Created <time dateTime={task.createdDate}>{task.createdDate}</time>
         </p>
       )}
-      <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
+      <form ref={formRef} className="mt-5 grid gap-4" onSubmit={handleSubmit}>
         <label className="font-medium">
           Title
           <input name="title" className={fieldClass} defaultValue={task?.title} required autoFocus />
@@ -152,11 +167,14 @@ export default function TaskDialog({ task, now, onSave, onDelete, onClose }) {
           </label>
         </div>
         <div className="grid gap-3 border-t border-surface-border pt-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <label htmlFor="task-context" className="text-column-title font-semibold">Task context</label>
-            <p className="text-meta text-ink-muted">
-              <ContextUpdatedAt value={task?.contextUpdatedAt} now={now} />
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+            <div>
+              <label htmlFor="task-context" className="text-column-title font-semibold">Task context</label>
+              <p className="text-meta text-ink-muted">
+                <ContextUpdatedAt value={task?.contextUpdatedAt} now={now} />
+              </p>
+            </div>
+            <CopyContextButton getTask={readDraftForCopy} />
           </div>
           <p id="context-help" className="text-meta text-ink-muted">
             Capture your prompt, outcome, and next step in Markdown.
