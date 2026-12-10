@@ -1,14 +1,21 @@
 import { createLocalStorageStore } from './local-storage.js';
-import { EXAMPLE_TASKS } from './tasks.js';
+import { EXAMPLE_TASKS, STARTER_TASKS } from './tasks.js';
 
 const taskStore = createLocalStorageStore('vibetracker.tasks');
+const starterSnapshot = JSON.stringify(STARTER_TASKS);
 export const readTaskSnapshot = taskStore.read;
 export const subscribeToTasks = taskStore.subscribe;
 
 export function tasksFromSnapshot(snapshot) {
   try {
     const stored = JSON.parse(snapshot);
-    if (Array.isArray(stored)) return stored;
+    if (Array.isArray(stored)) {
+      // Upgrade the original examples only when the board is still untouched.
+      if (stored.length === STARTER_TASKS.length && JSON.stringify(stored) === starterSnapshot) {
+        return EXAMPLE_TASKS;
+      }
+      return stored;
+    }
   } catch {
     // A malformed snapshot can still fall back to the example board.
   }

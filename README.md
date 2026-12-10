@@ -2,7 +2,7 @@
 
 **VISIONkanban** is our Vibecoding Project Tracker for the UXDM Hackathon.
 
-The tracker uses Next.js with the App Router, React, and Tailwind CSS. Its four-column board displays sample tasks using the hackathon data model. See [PRD.md](PRD.md) for product requirements and [DESIGN.md](DESIGN.md) for the visual system.
+The tracker uses Next.js with the App Router, React, and Tailwind CSS. Its four-column board opens with three demo tasks per stage on first use. See [PRD.md](PRD.md) for product requirements and [DESIGN.md](DESIGN.md) for the visual system.
 
 ## Quick start
 
@@ -68,6 +68,16 @@ Deploy the Next.js app from the Hackathon fork on Vercel.
 4. Drop the resulting URL into PRD §11.
 
 Re-deploys happen automatically on every push to `main`.
+
+## Live-Demo und Pitch
+
+| Zeit | Was ich sage oder zeige |
+|---|---|
+| 0:00–0:45 | „Beim Vibe Coding kommt der nächste gute Prompt oft erst nach mehreren Versuchen. Wenn ich später weitermache oder das KI-Tool wechsle, fehlt mir der Zusammenhang. VISIONkanban hält Aufgabe, Prompt und Ergebnis zusammen.“ |
+| 0:45–1:30 | Das Board zeigen. Die vier Spalten machen den Stand sichtbar. Initialen zeigen die Zuständigkeit, und die Kante markiert die Frist. Die vier Abgabelinks stehen direkt über dem Board. |
+| 1:30–3:00 | **Write the context template** öffnen. Den Markdown-Kontext, das KI-Tool und **Last updated** zeigen. **Copy Context** drücken und den Text in einen leeren KI-Chat einfügen. Am eingefügten Briefing zeigen, welche Informationen beim Wechsel mitkommen und wo man weiterarbeiten kann. |
+| 3:00–4:15 | Zum Board zurückkehren. Die Karte per Drag-and-drop nach **Review** ziehen, über **Hand off to…** an Codex übergeben und die Seite neu laden. Den gespeicherten Status und die neue Zuständigkeit zeigen. |
+| 4:15–5:00 | „Ich kann eine Aufgabe mit ihrem gesamten Arbeitsstand übergeben und in einem neuen Chat direkt den nächsten Schritt angehen.“ Die Live-Demo für Rückfragen geöffnet lassen. |
 
 ## A word about prompts
 
