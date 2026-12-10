@@ -143,7 +143,7 @@ Keep the Context field of each real task up to date as you work. By the end of t
 
 - **Tracker name:** VISIONkanban
 - **Tagline:** Pick up any task with the prompt and context you need to keep building.
-- **Tracker URL:** Will be added after the Vercel deployment.
+- **Tracker URL:** [VISIONkanban live demo](https://visionkanban.vercel.app/)
 
 ## 12. Out of scope (do not build)
 

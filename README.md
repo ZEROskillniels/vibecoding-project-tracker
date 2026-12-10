@@ -58,16 +58,9 @@ Replace `<tag-name>` with the tag for the milestone you just finished — see th
     └── lib/tasks.js    ← Task model, stages, team, and examples
 ```
 
-## Deploy (any time after M3)
+## Deployment
 
-Deploy the Next.js app from the Hackathon fork on Vercel.
-
-1. Go to [vercel.com](https://vercel.com), sign in with GitHub.
-2. Import your fork.
-3. Check that the selected framework is Next.js and click Deploy.
-4. Drop the resulting URL into PRD §11.
-
-Re-deploys happen automatically on every push to `main`.
+The [live Next.js demo](https://visionkanban.vercel.app/) runs on Vercel. Its production source was deployed with the Vercel CLI from the Hackathon fork. Connect the fork in the Vercel project's Git settings to enable automatic deployments from `main`.
 
 ## Live-Demo und Pitch
 
