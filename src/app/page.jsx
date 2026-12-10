@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowLeftRight } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getDueState } from '../lib/due-date';
 import { STAGES, TEAM } from '../lib/tasks';
@@ -12,6 +13,13 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
   const initials = task.assignee.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
   const otherAssignees = TEAM.filter(name => name !== task.assignee);
   const dueState = getDueState(task, now);
+
+  function chooseAssignee(event, name) {
+    const disclosure = event.currentTarget.closest('details');
+    disclosure.open = false;
+    disclosure.querySelector('summary').focus();
+    onHandoff(task, name);
+  }
 
   return (
     <li data-due-state={dueState ?? undefined} className="task-card min-w-0 rounded-card border border-surface-border bg-surface-card transition-colors hover:border-surface-control">
@@ -36,17 +44,30 @@ function TaskCard({ task, now, onOpen, onHandoff }) {
         </span>
       </button>
       {otherAssignees.length > 0 && (
-        <div className="border-t border-surface-border px-4 py-2.5">
-          <select
+        <details name="task-handoff" className="border-t border-surface-border px-4 py-2">
+          <summary
             aria-label={`Hand off to another owner for ${task.title}`}
-            value=""
-            onChange={event => onHandoff(task, event.target.value)}
-            className="min-h-11 w-full rounded-control border border-surface-control bg-surface-card px-2.5 py-1.5 text-body font-medium text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+            className="group flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-control font-medium text-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary [&::-webkit-details-marker]:hidden"
           >
-            <option value="" disabled>Hand off to…</option>
-            {otherAssignees.map(name => <option key={name}>{name}</option>)}
-          </select>
-        </div>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-primary text-ink-inverse group-hover:bg-brand-berry">
+              <ArrowLeftRight aria-hidden="true" className="size-4" />
+            </span>
+            <span>Hand off to…</span>
+          </summary>
+          <ul className="mt-1 grid gap-1">
+            {otherAssignees.map(name => (
+              <li key={name}>
+                <button
+                  type="button"
+                  className="min-h-11 w-full rounded-control px-3 text-left font-medium hover:bg-surface-column focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
+                  onClick={event => chooseAssignee(event, name)}
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </li>
   );
