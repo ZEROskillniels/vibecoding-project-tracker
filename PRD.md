@@ -1,6 +1,6 @@
-# Vibecoding Project Tracker — PRD
+# VISIONkanban — PRD
 
-**Status:** Hackathon starter PRD · review and fill in the **`<TODO>`** sections before you tag `prd-done`.
+**Status:** Reviewed for M2 (`prd-done`).
 
 ---
 
@@ -31,11 +31,11 @@ Each task carries the prompt context that produced it, so you (or whichever AI t
 
 ## 4. Primary user flow
 
-1. Open the Webapp. The board loads from local storage.
-2. Click "+" to add a task. Fill in title, type, assignee, due date, prompt context.
-3. Move the task across columns as you work.
-4. When stuck, click "Copy as Prompt Context" on a task and paste it into Claude/ChatGPT/Cursor to continue.
-5. Hand off a task to an AI teammate (or take it back) with one dropdown.
+1. Open the web app. The board loads from local storage. Each card shows its title, assignee and due date when set.
+2. Click "+" to add a task. Click an existing card to open the same dialog with its values filled in. Use the dialog to save or delete the task.
+3. Use the status dropdown in the dialog to move the task to another column.
+4. Record the prompt, AI tool and outcome in the task context. Click "Copy Context" on the card or in the dialog and paste the Markdown briefing into an AI tool to continue.
+5. Hand off a task to an AI teammate (or take it back) with one dropdown. The card updates and the app confirms the change.
 6. Drop final deliverable links into the Anchor Board as you produce them.
 
 ## 5. Data model
@@ -68,17 +68,17 @@ Anchor = {
 }
 ```
 
-## 6. Tech stack
+## 6. Technical requirements
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | React (via Vite) | What the scaffold ships with. Don't migrate. |
-| Styling | Tailwind | Already configured. Use utility classes; no separate CSS files. |
-| State | React `useState` + a `useLocalStorage` hook | Simple, no library needed. |
-| Persistence | **localStorage** | Zero infra. Pick this. Do not switch to a backend mid-hackathon. |
-| Deploy | Vercel | One-click deploy from GitHub. |
+| Framework | Next.js with React and the App Router | Serve the tracker at `/` from the Hackathon fork. |
+| Styling | Tailwind CSS | Apply the tokens defined in `DESIGN.md` consistently across cards, the dialog and the Anchor Board. |
+| State | React `useState` and a `useLocalStorage` hook | Use client components for the interactive board, task dialog and clipboard access. |
+| Persistence | **`localStorage`** | Read and write task and deliverable state in the browser. Confirm that edits survive a reload. |
+| Deploy | Vercel | Deploy the Hackathon fork and verify that the hosted board loads. |
 
-> **Decision:** localStorage, not a shared backend. If you want a shared backend later, that's M14 — out of scope for the hackathon.
+Next.js is the framework choice for this submission. The task fields in §5 and the four stages in §7 apply to the Next.js implementation.
 
 ## 7. Stage names
 
@@ -91,38 +91,38 @@ Four columns, in this order, with these exact labels in the UI:
 
 ## 8. Team (you + your AI teammates)
 
-You build this tracker on your own, but you don't vibecode alone: the AI tools you work with are your teammates. List yourself and the AI teammates you actually plan to hand tasks to (two or three is plenty). Fill these in before tagging `prd-done`:
+The team includes the project owner and the AI teammate that can receive task handoffs.
 
 | Slot | Name | Role |
 |---|---|---|
-| You | `<TODO your name>` | GitHub handle: `<TODO>` |
-| AI teammate 1 | `<TODO e.g. Claude>` | `<TODO what you hand it, e.g. "scaffolding and refactors">` |
-| AI teammate 2 | `<TODO e.g. Cursor>` | `<TODO>` |
-| AI teammate 3 (optional) | `<TODO>` | `<TODO>` |
+| You | Niels Dusle | GitHub handle: `ZEROskillniels` |
+| AI teammate 1 | Codex | Drafts and implements milestone changes, then checks them locally. |
 
-These names become the **only** allowed values for `Task.assignee`. No auth, just a dropdown. Copy the same names into the `TEAM` constant in `src/App.jsx`.
+These names become the **only** allowed values for `Task.assignee`. Use the names from this table as the choices in the assignee dropdown.
 
 `assignee` and `contextTool` are different things: `assignee` says who owns the task right now, `contextTool` says where its context was last used. An AI teammate's name may match a `contextTool` value, but it doesn't have to.
 
 ## 9. Build order
 
-You own every milestone. Work through them in this order. The last column is optional: note which AI teammate you plan to lean on for each one.
+Use the milestone names from the hackathon slides. Once a milestone is verified, create one commit with the exact name as its message, create a Git tag with that same name on the commit, and push the branch and tag to the Hackathon fork. Check the milestone in the portal dashboard.
 
 | # | Tag | Title | Lead AI teammate (optional) |
 |---|---|---|---|
+| 1 | `git-linked` | Register the fork and verify the link on the dashboard | |
+| 2 | `prd-done` | Review and complete this PRD | |
 | 3 | `design-done` | Design system + voice (DESIGN.md) | none: design taste is yours |
-| 4 | `data-model` | Task model + board view | `<TODO>` |
-| 5 | `crud-modal` | Add / edit / delete modal | `<TODO>` |
-| 6 | `tag-style` | Feature / bug colors | `<TODO>` |
-| 7 | `task-owner` | Owner indicator + handoff (you or an AI teammate) | `<TODO>` |
-| 8 | `due-tint` | Due-date color tinting | `<TODO>` |
-| 9 | `context` | Context field on the task modal | `<TODO>` |
-| 10 | `copy-prompt` | "Copy as Prompt Context" button | `<TODO>` |
-| 11 | `project-deliverables` | Deliverable Anchor Board | `<TODO>` |
+| 4 | `data-model` | Task model + board view | Codex |
+| 5 | `crud-modal` | Add / edit / delete modal | Codex |
+| 6 | `tag-style` | Feature / bug colors | — |
+| 7 | `task-owner` | Owner indicator + handoff (you or an AI teammate) | — |
+| 8 | `due-tint` | Due-date color tinting | — |
+| 9 | `task-context` | Context field on the task modal | Codex |
+| 10 | `copy-context` | "Copy Context" button | Codex |
+| 11 | `project-deliverables` | Deliverable Anchor Board | — |
 | 12 | `secret-sauce` | The one thing that makes it yours | none: the idea is yours |
 | 13 | `pitch-ready` | Demo + pitch rehearsal | none: your own voice |
 
-**Dependency note.** M2 and M3 both come before M4. Do them in either order, but keep M3 short: the palette has to be in `tailwind.config.js` before you start building. M6 / M7 / M8 / M11 all depend on M4 + M5 being done first. While an AI teammate is generating M4 + M5, use the waiting time to draft the Markdown template for the "Copy as Prompt Context" output (M10). M12 `secret-sauce` is open-ended: pick whatever makes the tracker uniquely yours. The constraint is "must be visible in the demo and must not break anything else."
+**Dependency note.** Complete M2 and M3 before M4. Add the palette to `tailwind.config.js` during M3. M6 / M7 / M8 / M11 all depend on M4 + M5 being done first. While an AI teammate is generating M4 + M5, draft the Markdown template for "Copy Context" (M10). M12 `secret-sauce` should add an interaction you can show in the demo.
 
 ## 10. AI / vibe coding angle
 
@@ -141,11 +141,9 @@ Keep the Context field of each real task up to date as you work. By the end of t
 
 ## 11. Project identity
 
-Fill in:
-
-- **Tracker name:** `<TODO>`
-- **Tagline (one sentence):** `<TODO>`
-- **Tracker URL after deploy:** `<TODO>` (Vercel will give it to you)
+- **Tracker name:** VISIONkanban
+- **Tagline:** Pick up any task with the prompt and context you need to keep building.
+- **Tracker URL:** Will be added after the Vercel deployment.
 
 ## 12. Out of scope (do not build)
 
@@ -161,7 +159,7 @@ Fill in:
 The hackathon is "done" when all 13 milestone tags are pushed to your repo and visible on the dashboard. The pitch is "done" when:
 
 - The board loads on Vercel without errors.
-- The "Copy as Prompt Context" demo works on stage.
+- The "Copy Context" demo works on stage.
 - 5 min pitch is rehearsed.
 
 ---
