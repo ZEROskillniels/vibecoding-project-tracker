@@ -1,9 +1,14 @@
 import { createLocalStorageStore } from './local-storage.js';
 
-const ANCHOR_STORAGE_VERSION = 2;
+const ANCHOR_STORAGE_VERSION = 3;
+const DEFAULT_URL_VERSION = { presentation: 3, demo: 1, report: 2, documentation: 1 };
 
 const ANCHORS = [
-  { id: 'presentation', label: 'Presentation', url: null },
+  {
+    id: 'presentation',
+    label: 'Presentation',
+    url: 'https://github.com/ZEROskillniels/vibecoding-project-tracker/blob/main/output/presentations/VISIONkanban-Pitch-EN.pptx',
+  },
   { id: 'demo', label: 'Demo', url: 'https://visionkanban.vercel.app/' },
   {
     id: 'report',
@@ -45,9 +50,8 @@ export function anchorsFromSnapshot(snapshot) {
 
   return ANCHORS.map(anchor => {
     const saved = stored.find(item => item?.id === anchor.id);
-    // Version 1 had defaults for Demo and Documentation. Report was unfilled.
-    const canClearDefault = storedVersion === ANCHOR_STORAGE_VERSION ||
-      (storedVersion === 1 && (anchor.id === 'demo' || anchor.id === 'documentation'));
+    // A null from before the link was introduced is an unfilled slot.
+    const canClearDefault = storedVersion >= DEFAULT_URL_VERSION[anchor.id];
     if (isWebUrl(saved?.url) || (canClearDefault && saved?.url === null)) {
       return { ...anchor, url: saved.url };
     }
