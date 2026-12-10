@@ -1,10 +1,14 @@
 import { createLocalStorageStore } from './local-storage.js';
 
 const ANCHORS = [
-  { id: 'presentation', label: 'Presentation' },
-  { id: 'demo', label: 'Demo' },
-  { id: 'report', label: 'Report' },
-  { id: 'documentation', label: 'Documentation' },
+  { id: 'presentation', label: 'Presentation', url: null },
+  { id: 'demo', label: 'Demo', url: 'https://visionkanban.vercel.app/' },
+  { id: 'report', label: 'Report', url: null },
+  {
+    id: 'documentation',
+    label: 'Documentation',
+    url: 'https://github.com/ZEROskillniels/vibecoding-project-tracker/blob/main/README.md',
+  },
 ];
 
 export const anchorStore = createLocalStorageStore('vibetracker.anchors');
@@ -20,16 +24,26 @@ function isWebUrl(value) {
 
 export function anchorsFromSnapshot(snapshot) {
   let stored = [];
+  let legacy = false;
   try {
     const parsed = JSON.parse(snapshot);
-    if (Array.isArray(parsed)) stored = parsed;
+    if (Array.isArray(parsed)) {
+      stored = parsed;
+      legacy = true;
+    } else if (Array.isArray(parsed?.anchors)) {
+      stored = parsed.anchors;
+    }
   } catch {
     // Keep the four fixed slots available if their stored data is malformed.
   }
 
   return ANCHORS.map(anchor => {
     const saved = stored.find(item => item?.id === anchor.id);
-    return { ...anchor, url: isWebUrl(saved?.url) ? saved.url : null };
+    // Older snapshots used null for unfilled slots. New snapshots can clear a default explicitly.
+    if (isWebUrl(saved?.url) || (!legacy && saved?.url === null)) {
+      return { ...anchor, url: saved.url };
+    }
+    return anchor;
   });
 }
 
@@ -44,7 +58,7 @@ export function saveAnchorUrl(id, previousUrl, value) {
   if (anchor.url !== previousUrl) return 'This link changed in another tab. Press Escape to load the latest link.';
 
   try {
-    anchorStore.write(anchors.map(item => item.id === id ? { ...item, url } : item));
+    anchorStore.write({ anchors: anchors.map(item => item.id === id ? { ...item, url } : item) });
   } catch {
     return 'Your browser could not save the link. Check that site storage is available and try again.';
   }
